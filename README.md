@@ -150,10 +150,10 @@ Password: password123
 <div align="center">
 
 ### Dashboard
-<img src="./screenshots/dashboard.png" alt="Chat Bot" width="800"/>
+<img src="./screenshots/dashboard.PNG" alt="Chat Bot" width="800"/>
 
 ### API
-<img src="./screenshots/API.png" alt="Admin Dashboard" width="800"/>
+<img src="./screenshots/API.PNG" alt="Admin Dashboard" width="800"/>
 
 </div>
 
