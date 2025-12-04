@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug API</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>Debug Backend Connection</h1>
+    
+    <button onclick="testHealth()">Test Backend Health</button>
+    <button onclick="testLogin()">Test Login API</button>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;"></div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        async function testHealth() {
+            try {
+                const response = await axios.get(`${API_BASE}/health`);
+                document.getElementById('result').innerHTML = `
+                    <h3>✅ Health Check Success</h3>
+                    <pre>${JSON.stringify(response.data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h3>❌ Health Check Failed</h3>
+                    <pre>${error.message}</pre>
+                    <p>Make sure backend is running on port 8000</p>
+                `;
+            }
+        }
+        
+        async function testLogin() {
+            try {
+                const formData = new URLSearchParams();
+                formData.append('username', 'test@example.com');
+                formData.append('password', 'password123');
+                
+                const response = await axios.post(`${API_BASE}/api/auth/login`, formData, {
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                });
+                
+                document.getElementById('result').innerHTML = `
+                    <h3>✅ Login Success</h3>
+                    <pre>${JSON.stringify(response.data, null, 2)}</pre>
+                    <p>Token: ${response.data.access_token.substring(0, 50)}...</p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h3>❌ Login Failed</h3>
+                    <pre>Status: ${error.response?.status}</pre>
+                    <pre>Error: ${JSON.stringify(error.response?.data, null, 2)}</pre>
+                    <pre>Message: ${error.message}</pre>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

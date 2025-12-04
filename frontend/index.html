@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="corporate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Application Automator</title>
+    
+    <!-- DaisyUI CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Axios for API calls -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+        
+        .score-excellent { background: linear-gradient(135deg, #10b981, #34d399); }
+        .score-good { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+        .score-fair { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .score-poor { background: linear-gradient(135deg, #ef4444, #f87171); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Navigation -->
+    <div class="navbar bg-base-100 shadow-lg sticky top-0 z-50">
+        <div class="navbar-start">
+            <div class="dropdown">
+                <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+                    <li><a href="#dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#resumes"><i class="fas fa-file-alt"></i> Resumes</a></li>
+                    <li><a href="#jobs"><i class="fas fa-briefcase"></i> Jobs</a></li>
+                    <li><a href="#analyze"><i class="fas fa-chart-bar"></i> Analyze</a></li>
+                </ul>
+            </div>
+            <a href="#dashboard" class="btn btn-ghost text-xl">
+                <i class="fas fa-robot text-primary"></i>
+                <span class="ml-2 font-bold">JobAI Automator</span>
+            </a>
+        </div>
+        
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1">
+                <li><a href="#dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#resumes"><i class="fas fa-file-alt"></i> Resumes</a></li>
+                <li><a href="#jobs"><i class="fas fa-briefcase"></i> Jobs</a></li>
+                <li><a href="#analyze"><i class="fas fa-chart-bar"></i> Analyze</a></li>
+            </ul>
+        </div>
+        
+        <div class="navbar-end">
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                    <div class="w-10 rounded-full bg-primary text-white flex items-center justify-center">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+                    <li><a id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a id="registerBtn"><i class="fas fa-user-plus"></i> Register</a></li>
+                    <li><a id="logoutBtn" class="hidden"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="app" class="container mx-auto px-4 py-8">
+        <!-- Content will be dynamically loaded here -->
+        <div id="content">
+            <div class="text-center py-20">
+                <div class="loading loading-spinner loading-lg text-primary"></div>
+                <p class="mt-4 text-gray-600">Loading AI Job Application Automator...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="loginModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4"><i class="fas fa-sign-in-alt mr-2"></i>Login</h3>
+            <form id="loginForm">
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text">Email or Username</span>
+                    </label>
+                    <input type="text" id="loginEmail" placeholder="test@example.com" class="input input-bordered w-full" required>
+                </div>
+                <div class="form-control mb-6">
+                    <label class="label">
+                        <span class="label-text">Password</span>
+                    </label>
+                    <input type="password" id="loginPassword" placeholder="password123" class="input input-bordered w-full" required>
+                </div>
+                <div class="modal-action">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('loginModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4"><i class="fas fa-user-plus mr-2"></i>Register</h3>
+            <form id="registerForm">
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text">Email</span>
+                    </label>
+                    <input type="email" id="regEmail" placeholder="user@example.com" class="input input-bordered w-full" required>
+                </div>
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text">Password (min 6 characters)</span>
+                    </label>
+                    <input type="password" id="regPassword" class="input input-bordered w-full" required>
+                </div>
+                <div class="form-control mb-6">
+                    <label class="label">
+                        <span class="label-text">Full Name (optional)</span>
+                    </label>
+                    <input type="text" id="regFullName" placeholder="John Doe" class="input input-bordered w-full">
+                </div>
+                <div class="modal-action">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('registerModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast toast-top toast-end">
+        <div class="alert alert-success hidden" id="successToast">
+            <span id="successMessage"></span>
+        </div>
+        <div class="alert alert-error hidden" id="errorToast">
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+        // Global state
+        const state = {
+            token: localStorage.getItem('token'),
+            user: null,
+            resumes: [],
+            jobs: [],
+            applications: []
+        };
+
+        // API configuration
+        const API_BASE = 'http://localhost:8000';
+        
+        // Axios instance with auth header
+        const api = axios.create({
+            baseURL: API_BASE,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        // Add token to requests if exists
+        if (state.token) {
+            api.defaults.headers.common['Authorization'] = `Bearer ${state.token}`;
+        }
+
+        // Toast functions
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById(`${type}Toast`);
+            const messageEl = document.getElementById(`${type}Message`);
+            
+            messageEl.textContent = message;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('modal-open');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('modal-open');
+        }
+
+        // Auth functions
+        async function login(email, password) {
+            try {
+                const formData = new URLSearchParams();
+                formData.append('username', email);
+                formData.append('password', password);
+                
+                const response = await axios.post(`${API_BASE}/api/auth/login`, formData, {
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                });
+                
+                state.token = response.data.access_token;
+                localStorage.setItem('token', response.data.access_token);
+                api.defaults.headers.common['Authorization'] = `Bearer ${state.token}`;
+                
+                showToast('Login successful!', 'success');
+                closeModal('loginModal');
+                loadDashboard();
+                updateAuthUI();
+                
+                return true;
+            } catch (error) {
+                showToast(error.response?.data?.detail || 'Login failed', 'error');
+                return false;
+            }
+        }
+
+        async function register(email, password, fullName) {
+            try {
+                const response = await api.post('/api/auth/register', {
+                    email,
+                    password,
+                    full_name: fullName || null
+                });
+                
+                showToast('Registration successful! Please login.', 'success');
+                closeModal('registerModal');
+                openModal('loginModal');
+                
+                return true;
+            } catch (error) {
+                showToast(error.response?.data?.detail || 'Registration failed', 'error');
+                return false;
+            }
+        }
+
+        function logout() {
+            state.token = null;
+            state.user = null;
+            localStorage.removeItem('token');
+            delete api.defaults.headers.common['Authorization'];
+            
+            showToast('Logged out successfully', 'success');
+            loadLoginPage();
+            updateAuthUI();
+        }
+
+        // Update UI based on auth state
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (state.token) {
+                loginBtn.classList.add('hidden');
+                registerBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                loginBtn.classList.remove('hidden');
+                registerBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        // Page loading functions
+        function loadLoginPage() {
+            document.getElementById('content').innerHTML = `
+                <div class="hero min-h-[70vh]">
+                    <div class="hero-content text-center">
+                        <div class="max-w-md">
+                            <h1 class="text-5xl font-bold">Welcome to JobAI</h1>
+                            <p class="py-6">
+                                AI-powered job application optimization. Upload your resume, 
+                                analyze job compatibility, generate tailored content.
+                            </p>
+                            <button class="btn btn-primary" onclick="openModal('loginModal')">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Login to Get Started
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadDashboard() {
+            try {
+                // Load user data
+                const userResponse = await api.get('/api/auth/me');
+                state.user = userResponse.data;
+                
+                // Load resumes
+                const resumesResponse = await api.get('/api/resumes/');
+                state.resumes = resumesResponse.data || [];
+                
+                // Load jobs
+                const jobsResponse = await api.get('/api/jobs/');
+                state.jobs = jobsResponse.data || [];
+                
+                // Load applications
+                const appsResponse = await api.get('/api/analyze/applications');
+                state.applications = appsResponse.data || [];
+                
+                renderDashboard();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                loadLoginPage();
+            }
+        }
+
+        function renderDashboard() {
+            const avgScore = state.applications.length > 0 
+                ? (state.applications.reduce((acc, app) => acc + (app.ats_score || 0), 0) / state.applications.length).toFixed(1)
+                : 0;
+            
+            document.getElementById('content').innerHTML = `
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-gray-900">Dashboard</h1>
+                    <p class="text-gray-600 mt-2">Welcome back, ${state.user?.email || 'User'}!</p>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stats shadow">
+                        <div class="stat">
+                            <div class="stat-figure text-primary">
+                                <i class="fas fa-file-alt text-3xl"></i>
+                            </div>
+                            <div class="stat-title">Resumes</div>
+                            <div class="stat-value">${state.resumes.length}</div>
+                            <div class="stat-desc">Total uploaded</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats shadow">
+                        <div class="stat">
+                            <div class="stat-figure text-secondary">
+                                <i class="fas fa-briefcase text-3xl"></i>
+                            </div>
+                            <div class="stat-title">Jobs</div>
+                            <div class="stat-value">${state.jobs.length}</div>
+                            <div class="stat-desc">Tracked positions</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats shadow">
+                        <div class="stat">
+                            <div class="stat-figure text-accent">
+                                <i class="fas fa-chart-bar text-3xl"></i>
+                            </div>
+                            <div class="stat-title">Applications</div>
+                            <div class="stat-value">${state.applications.length}</div>
+                            <div class="stat-desc">Total analyzed</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats shadow">
+                        <div class="stat">
+                            <div class="stat-figure text-info">
+                                <i class="fas fa-percentage text-3xl"></i>
+                            </div>
+                            <div class="stat-title">Avg ATS Score</div>
+                            <div class="stat-value">${avgScore}%</div>
+                            <div class="stat-desc">Compatibility average</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="card bg-base-100 shadow-xl card-hover">
+                        <div class="card-body">
+                            <h2 class="card-title"><i class="fas fa-upload mr-2"></i>Upload Resume</h2>
+                            <p>Upload PDF or DOCX resume for AI analysis</p>
+                            <div class="card-actions justify-end mt-4">
+                                <button class="btn btn-primary" onclick="loadResumeUpload()">
+                                    Upload Now <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-base-100 shadow-xl card-hover">
+                        <div class="card-body">
+                            <h2 class="card-title"><i class="fas fa-plus-circle mr-2"></i>Add Job</h2>
+                            <p>Add job description for compatibility analysis</p>
+                            <div class="card-actions justify-end mt-4">
+                                <button class="btn btn-secondary" onclick="loadJobCreate()">
+                                    Add Job <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-base-100 shadow-xl card-hover">
+                        <div class="card-body">
+                            <h2 class="card-title"><i class="fas fa-magic mr-2"></i>Quick Analyze</h2>
+                            <p>Analyze resume-job compatibility instantly</p>
+                            <div class="card-actions justify-end mt-4">
+                                <button class="btn btn-accent" onclick="loadQuickAnalyze()">
+                                    Analyze <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Applications -->
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <h2 class="card-title"><i class="fas fa-history mr-2"></i>Recent Applications</h2>
+                        
+                        ${state.applications.length > 0 ? `
+                            <div class="overflow-x-auto">
+                                <table class="table table-zebra">
+                                    <thead>
+                                        <tr>
+                                            <th>Job</th>
+                                            <th>Company</th>
+                                            <th>ATS Score</th>
+                                            <th>Compatibility</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${state.applications.slice(0, 5).map(app => `
+                                            <tr>
+                                                <td>${getJobTitle(app.job_id)}</td>
+                                                <td>${getJobCompany(app.job_id)}</td>
+                                                <td>
+                                                    <div class="flex items-center">
+                                                        <div class="radial-progress ${getScoreClass(app.ats_score)}" 
+                                                             style="--value:${app.ats_score || 0};--size:2.5rem;">
+                                                            ${app.ats_score ? Math.round(app.ats_score) : 0}%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>${app.compatibility_score ? Math.round(app.compatibility_score) : 0}%</td>
+                                                <td>
+                                                    <span class="badge ${getStatusBadgeClass(app.status)}">
+                                                        ${app.status || 'analyzed'}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-xs btn-info" onclick="viewAnalysis(${app.id})">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : `
+                            <div class="text-center py-8">
+                                <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-600">No applications yet. Upload a resume and add a job to get started!</p>
+                            </div>
+                        `}
+                        
+                        <div class="card-actions justify-end">
+                            <button class="btn btn-ghost" onclick="loadApplications()">View All</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Helper functions
+        function getJobTitle(jobId) {
+            const job = state.jobs.find(j => j.id === jobId);
+            return job?.title || 'N/A';
+        }
+
+        function getJobCompany(jobId) {
+            const job = state.jobs.find(j => j.id === jobId);
+            return job?.company || 'N/A';
+        }
+
+        function getScoreClass(score) {
+            if (score >= 70) return 'score-excellent text-white';
+            if (score >= 50) return 'score-good text-white';
+            if (score >= 30) return 'score-fair text-white';
+            return 'score-poor text-white';
+        }
+
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'applied': return 'badge-success';
+                case 'interview': return 'badge-warning';
+                case 'rejected': return 'badge-error';
+                case 'offer': return 'badge-success';
+                default: return 'badge-info';
+            }
+        }
+
+        // Navigation functions (to be implemented)
+        function loadResumeUpload() {
+            document.getElementById('content').innerHTML = `
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-gray-900">Upload Resume</h1>
+                    <p class="text-gray-600 mt-2">Upload PDF, DOCX, or DOC file for AI parsing</p>
+                </div>
+                
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="form-control mb-6">
+                                <label class="label">
+                                    <span class="label-text">Choose Resume File</span>
+                                </label>
+                                <input type="file" id="resumeFile" class="file-input file-input-bordered w-full" 
+                                       accept=".pdf,.docx,.doc,.txt" required>
+                                <label class="label">
+                                    <span class="label-text-alt">Max 10MB. Supports PDF, DOCX, DOC, TXT</span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" class="btn btn-ghost" onclick="loadDashboard()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload mr-2"></i>Upload & Parse
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // Add upload form handler
+            document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('resumeFile');
+                if (!fileInput.files[0]) {
+                    showToast('Please select a file', 'error');
+                    return;
+                }
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    
+                    const response = await api.post('/api/resumes/upload', formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' }
+                    });
+                    
+                    showToast('Resume uploaded and parsed successfully!', 'success');
+                    loadDashboard();
+                } catch (error) {
+                    showToast(error.response?.data?.detail || 'Upload failed', 'error');
+                }
+            });
+        }
+
+        function loadJobCreate() {
+            document.getElementById('content').innerHTML = `
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-gray-900">Add Job Description</h1>
+                    <p class="text-gray-600 mt-2">Add a job description for compatibility analysis</p>
+                </div>
+                
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <form id="jobForm">
+                            <div class="form-control mb-4">
+                                <label class="label">
+                                    <span class="label-text">Job Title</span>
+                                </label>
+                                <input type="text" id="jobTitle" placeholder="e.g., Senior Software Engineer" 
+                                       class="input input-bordered w-full" required>
+                            </div>
+                            
+                            <div class="form-control mb-4">
+                                <label class="label">
+                                    <span class="label-text">Company</span>
+                                </label>
+                                <input type="text" id="jobCompany" placeholder="e.g., Google" 
+                                       class="input input-bordered w-full" required>
+                            </div>
+                            
+                            <div class="form-control mb-6">
+                                <label class="label">
+                                    <span class="label-text">Job Description</span>
+                                </label>
+                                <textarea id="jobDescription" class="textarea textarea-bordered h-48" 
+                                          placeholder="Paste the full job description here..." required></textarea>
+                                <label class="label">
+                                    <span class="label-text-alt">AI will extract skills and requirements automatically</span>
+                                </label>
+                            </div>
+                            
+                            <div class="flex justify-end space-x-3">
+                                <button type="button" class="btn btn-ghost" onclick="loadDashboard()">Cancel</button>
+                                <button type="submit" class="btn btn-secondary">
+                                    <i class="fas fa-plus-circle mr-2"></i>Add Job
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // Add job form handler
+            document.getElementById('jobForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                try {
+                    const jobData = {
+                        title: document.getElementById('jobTitle').value,
+                        company: document.getElementById('jobCompany').value,
+                        jd_text: document.getElementById('jobDescription').value
+                    };
+                    
+                    const response = await api.post('/api/jobs/', jobData);
+                    showToast('Job added and analyzed successfully!', 'success');
+                    loadDashboard();
+                } catch (error) {
+                    showToast(error.response?.data?.detail || 'Failed to add job', 'error');
+                }
+            });
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event listeners
+            document.getElementById('loginBtn').addEventListener('click', () => openModal('loginModal'));
+            document.getElementById('registerBtn').addEventListener('click', () => openModal('registerModal'));
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                await login(email, password);
+            });
+            
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const fullName = document.getElementById('regFullName').value;
+                await register(email, password, fullName);
+            });
+            
+            // Navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('href').substring(1);
+                    
+                    if (target === 'dashboard') {
+                        if (state.token) {
+                            loadDashboard();
+                        } else {
+                            loadLoginPage();
+                        }
+                    } else if (target === 'resumes') {
+                        if (state.token) {
+                            loadResumeUpload();
+                        } else {
+                            openModal('loginModal');
+                        }
+                    } else if (target === 'jobs') {
+                        if (state.token) {
+                            loadJobCreate();
+                        } else {
+                            openModal('loginModal');
+                        }
+                    } else if (target === 'analyze') {
+                        if (state.token) {
+                            loadQuickAnalyze();
+                        } else {
+                            openModal('loginModal');
+                        }
+                    }
+                });
+            });
+            
+            // Check auth state and load appropriate page
+            updateAuthUI();
+            
+            if (state.token) {
+                loadDashboard();
+            } else {
+                loadLoginPage();
+            }
+        });
+
+        // Placeholder functions for future implementation
+        function loadQuickAnalyze() {
+            showToast('Quick analyze feature coming soon!', 'info');
+            loadDashboard();
+        }
+
+        function loadApplications() {
+            showToast('Applications list feature coming soon!', 'info');
+            loadDashboard();
+        }
+
+        function viewAnalysis(appId) {
+            showToast(`View analysis for application #${appId} - coming soon!`, 'info');
+        }
+    </script>
+</body>
+</html>
